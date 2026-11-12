@@ -1,0 +1,33 @@
+[workspace]
+resolver = "3"
+members = ["crates/*", "pieces/*", "xtask"]
+exclude = ["experiments"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+rust-version = "1.99"
+
+[workspace.dependencies]
+engine = { path = "crates/engine", package = "xmas-engine" }
+recorder = { path = "crates/recorder", package = "xmas-recorder" }
+crossterm = { version = "0.29", default-features = false, features = ["events"] }
+libc = "0.2"
+png = "0.18"
+fontdue = "0.9"
+serde = { version = "1", features = ["derive"] }
+toml = { version = "0.9", default-features = false, features = ["parse", "serde"] }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+panic = "unwind"
+strip = true
+
+# xtask renders many frames; keep it fast in dev too.
+[profile.dev.package."*"]
+opt-level = 2

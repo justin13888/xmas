@@ -1,0 +1,6 @@
+/target
+/out
+**/zig-out
+**/.zig-cache
+*.mp4
+!docs/gallery/*.mp4
