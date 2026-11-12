@@ -15,6 +15,7 @@ use xmas::{Status, registry, resolve};
 const HELP: &str = "\
 cargo xtask <command>
 
+  (all rendering commands replay the piece's scripted clip events; --no-events to disable)
   frames <piece[@vN]> [--seed S] [--times 0,1,2,4,8,15] [--size 90x80] [--cell 6x12] [--mode M] [--out DIR]
   sheet <piece[@vN]> [--seeds 1..6] [--times 0,2,4,8,12] [--size 90x80] [--cell 3x6] [--mode M] [--out FILE]
   diffsheet <a> <b> [--seed S] [--times ..] [--size 90x80] [--cell 4x8] [--out FILE]
@@ -87,15 +88,37 @@ fn entry_or_die(id: &str) -> Result<Entry, String> {
     })
 }
 
-/// Render one frame at time `t` (seconds) for a fresh sim. Cheap enough for tooling.
+/// Whether tooling replays the piece's scripted clip events (default yes: what you see
+/// in a sheet is what the recorded clip shows). Disabled with `--no-events`.
+static EVENTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Step to `t` seconds, firing `Meta::clip_events` on their ticks along the way.
+fn advance(sim: &mut Sim, t: f32) {
+    let target = secs_to_tick(t as f64);
+    if EVENTS.load(std::sync::atomic::Ordering::Relaxed) {
+        for &(at, name) in sim.meta.clip_events {
+            let et = secs_to_tick(at as f64);
+            if et > sim.tick && et <= target {
+                sim.step_to(et);
+                sim.event(&engine::piece::Event::parse(name));
+            }
+        }
+    }
+    sim.step_to(target);
+}
+
+/// Render one frame at time `t` (seconds). Cheap enough for tooling.
 fn frame_at(sim: &mut Sim, t: f32, cs: CellSize, font: &Font) -> RgbImage {
-    sim.step_to(secs_to_tick(t as f64));
+    advance(sim, t);
     let f = sim.render().clone();
     raster(&f, cs, font)
 }
 
 fn main() -> ExitCode {
     let args = Args::parse();
+    if args.has("no-events") {
+        EVENTS.store(false, std::sync::atomic::Ordering::Relaxed);
+    }
     let r = match args.pos.first().map(String::as_str) {
         Some("frames") => frames(&args),
         Some("sheet") => sheet(&args),

@@ -283,6 +283,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "piece-globe"
+version = "0.1.0"
+dependencies = [
+ "xmas-engine",
+]
+
+[[package]]
 name = "piece-snowflake"
 version = "0.1.0"
 dependencies = [
@@ -594,6 +601,7 @@ version = "0.1.0"
 dependencies = [
  "piece-aurora",
  "piece-fireplace",
+ "piece-globe",
  "piece-snowflake",
  "piece-snowtree",
  "piece-village",

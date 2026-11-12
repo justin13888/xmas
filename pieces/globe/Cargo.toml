@@ -1,0 +1,16 @@
+[package]
+name = "piece-globe"
+description = "Ornament drop / snow globe"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "globe"
+
+[dependencies]
+engine = { workspace = true, default-features = false }
+
+[lints]
+workspace = true
