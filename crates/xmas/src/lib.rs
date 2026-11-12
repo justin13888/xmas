@@ -41,6 +41,7 @@ pub fn registry() -> Vec<Registered> {
         reg!(snowtree::v1::SnowTree, "snowtree@v1", "v1", Candidate),
         reg!(snowflake::v1::Snowflake, "snowflake@v1", "v1", Candidate),
         reg!(fireplace::v1::Fireplace, "fireplace@v1", "v1", Candidate),
+        reg!(village::v1::Village, "village@v1", "v1", Candidate),
     ]
 }
 

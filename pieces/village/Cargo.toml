@@ -1,0 +1,16 @@
+[package]
+name = "piece-village"
+description = "Cozy night village"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[lib]
+name = "village"
+
+[dependencies]
+engine = { workspace = true, default-features = false }
+
+[lints]
+workspace = true

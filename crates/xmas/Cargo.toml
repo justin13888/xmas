@@ -21,6 +21,7 @@ aurora = { path = "../../pieces/aurora", package = "piece-aurora" }
 snowtree = { path = "../../pieces/snowtree", package = "piece-snowtree" }
 snowflake = { path = "../../pieces/snowflake", package = "piece-snowflake" }
 fireplace = { path = "../../pieces/fireplace", package = "piece-fireplace" }
+village = { path = "../../pieces/village", package = "piece-village" }
 
 [lints]
 workspace = true

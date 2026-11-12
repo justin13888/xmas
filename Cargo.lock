@@ -297,6 +297,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "piece-village"
+version = "0.1.0"
+dependencies = [
+ "xmas-engine",
+]
+
+[[package]]
 name = "png"
 version = "0.18.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -589,6 +596,7 @@ dependencies = [
  "piece-fireplace",
  "piece-snowflake",
  "piece-snowtree",
+ "piece-village",
  "xmas-engine",
  "xmas-recorder",
 ]
