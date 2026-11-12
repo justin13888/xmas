@@ -381,7 +381,7 @@ pub fn encode(canvas: &Canvas, opts: &EncodeOpts, out: &mut CellFrame) {
                     let a8 = to8(crate::canvas::Px::opaque(avg), col, row);
                     let v = (luma_srgb8(a8) - bgl).max(0.0) / (1.0 - bgl).max(0.05);
                     let cell = out.at_mut(col as u16, row as u16);
-                    if v < 0.035 {
+                    if v < 0.05 {
                         *cell = Cell {
                             ch: ' ',
                             fg: bg8,

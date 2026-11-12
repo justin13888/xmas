@@ -17,6 +17,7 @@ pub mod piece;
 pub mod rng;
 #[cfg(feature = "term")]
 pub mod term;
+pub mod testcard;
 pub mod timeline;
 
 /// Everything a piece usually imports.

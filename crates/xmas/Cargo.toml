@@ -1,0 +1,22 @@
+[package]
+name = "xmas"
+description = "Calm, generative winter animations for your terminal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "xmas"
+path = "src/lib.rs"
+
+[[bin]]
+name = "xmas"
+path = "src/main.rs"
+
+[dependencies]
+engine.workspace = true
+recorder.workspace = true
+
+[lints]
+workspace = true

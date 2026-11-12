@@ -1,0 +1,20 @@
+[package]
+name = "xmas-recorder"
+description = "Headless rasterizer, ffmpeg pipe and sequence DSL for xmas pieces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "recorder"
+
+[dependencies]
+engine = { workspace = true, default-features = false }
+png.workspace = true
+fontdue.workspace = true
+serde.workspace = true
+toml.workspace = true
+
+[lints]
+workspace = true

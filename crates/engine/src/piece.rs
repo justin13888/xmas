@@ -71,6 +71,10 @@ pub struct Meta {
     pub palette: Palette,
     /// Rare events this piece understands via `Event::Trigger`.
     pub triggers: &'static [&'static str],
+    /// Default clip for `xmas record <piece>`: start offset into the simulation (s)…
+    pub clip_offset: f32,
+    /// …and scripted events (seconds into the clip, event name) so a 12 s clip shows the payoff.
+    pub clip_events: &'static [(f32, &'static str)],
 }
 
 /// A generative piece. Deterministic: no clocks, no env, no global state.
