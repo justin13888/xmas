@@ -18,6 +18,7 @@ path = "src/main.rs"
 engine.workspace = true
 recorder.workspace = true
 aurora = { path = "../../pieces/aurora", package = "piece-aurora" }
+snowtree = { path = "../../pieces/snowtree", package = "piece-snowtree" }
 
 [lints]
 workspace = true

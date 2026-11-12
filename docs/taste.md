@@ -23,7 +23,7 @@ Luma = Rec.709 weights on gamma-encoded sRGB, 0..1. Chroma = OKLCh C.
 | p99 chroma | ≤ 0.17 | no neon |
 | mean chroma of lit px | ≤ 0.09 | muted overall |
 | motion (mean \|ΔY\| per second) | ≤ 0.35 | slow |
-| flash (share of px with \|ΔY\| > 0.10 in one 1/30 s frame) | ≤ 5 % | no flashing (WCAG 2.3 spirit) |
+| flash (share of blocks (≈ 1/30 frame width, box-averaged) with \|ΔY\| > 0.10 in one 1/30 s frame) | ≤ 5 % | no flashing (area-based, WCAG 2.3 spirit) |
 | off-palette (lit, C > 0.04, hue > 30° from every palette hue) | ≤ 8 % | palette discipline |
 | bytes/frame at 100x60 cells | ≤ 48 KiB mean | flicker/perf proxy |
 | CPU at 30 fps, 100x60 cells | ≤ 10 % of a core | leave running for hours |

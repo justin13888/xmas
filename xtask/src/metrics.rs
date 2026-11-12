@@ -75,20 +75,30 @@ pub fn frame_stats(img: &RgbImage, palette_hues: &[f32]) -> FrameStats {
     }
 }
 
-/// (mean |ΔY| per second, share of pixels with |ΔY| > 0.10) between frames 1/30 s apart.
+/// Between frames 1/30 s apart: (mean per-pixel |ΔY| per second, flash share).
+/// Flash is area-based like WCAG 2.3: luma is box-averaged over blocks ≈ 1/30 of the frame width first, so a
+/// field of small moving flakes is "motion", while a region brightening at once is "flash".
 pub fn motion(a: &RgbImage, b: &RgbImage) -> (f32, f32) {
     let n = a.w * a.h;
-    let (mut s, mut flash) = (0.0f64, 0usize);
+    let mut s = 0.0f64;
     for i in 0..n {
         let la = luma_srgb8([a.data[i * 3], a.data[i * 3 + 1], a.data[i * 3 + 2]]);
         let lb = luma_srgb8([b.data[i * 3], b.data[i * 3 + 1], b.data[i * 3 + 2]]);
-        let d = (la - lb).abs();
-        s += d as f64;
-        if d > 0.10 {
+        s += (la - lb).abs() as f64;
+    }
+    // Blocks ≈ 1/30 of the frame width (about 3 cells at 90 columns).
+    let k = (a.w / 30).max(4);
+    let (da, db) = (a.downscale(k), b.downscale(k));
+    let m = da.w * da.h;
+    let mut flash = 0usize;
+    for i in 0..m {
+        let la = luma_srgb8([da.data[i * 3], da.data[i * 3 + 1], da.data[i * 3 + 2]]);
+        let lb = luma_srgb8([db.data[i * 3], db.data[i * 3 + 1], db.data[i * 3 + 2]]);
+        if (la - lb).abs() > 0.10 {
             flash += 1;
         }
     }
-    ((s / n as f64) as f32 * 30.0, flash as f32 / n as f32)
+    ((s / n as f64) as f32 * 30.0, flash as f32 / m.max(1) as f32)
 }
 
 pub fn palette_hues(entry: &Entry) -> Vec<f32> {
@@ -112,6 +122,9 @@ pub struct Summary {
     pub mean_chroma_lit: f32,
     pub motion: (f32, f32),
     pub flash_max: f32,
+    /// (seed, seconds) of the worst motion / flash sample.
+    pub worst_motion_at: (u64, f32),
+    pub worst_flash_at: (u64, f32),
     pub off_palette: f32,
     pub bytes_mean: f32,
     pub bytes_max: usize,
@@ -160,8 +173,14 @@ pub fn measure(
             chroma_sum += fs.mean_chroma_lit;
             off_sum += fs.off_palette;
             motion_sum += m;
-            s.motion.1 = s.motion.1.max(m);
-            s.flash_max = s.flash_max.max(fl);
+            if m > s.motion.1 {
+                s.motion.1 = m;
+                s.worst_motion_at = (seed, t);
+            }
+            if fl > s.flash_max {
+                s.flash_max = fl;
+                s.worst_flash_at = (seed, t);
+            }
             n += 1;
             t += 0.5;
         }
@@ -304,10 +323,14 @@ pub fn print(s: &Summary) {
         s.p99_chroma_max, s.mean_chroma_lit
     );
     println!(
-        "  motion        mean {:.3}/s, max {:.3}/s; flash max {:.2}%",
+        "  motion        mean {:.3}/s, max {:.3}/s (seed {} t={}s); flash max {:.2}% (seed {} t={}s)",
         s.motion.0,
         s.motion.1,
-        s.flash_max * 100.0
+        s.worst_motion_at.0,
+        s.worst_motion_at.1,
+        s.flash_max * 100.0,
+        s.worst_flash_at.0,
+        s.worst_flash_at.1
     );
     println!("  off-palette   {:.1}%", s.off_palette * 100.0);
     println!(
