@@ -397,9 +397,15 @@ impl Piece for Snowflake {
                 }
             }
         }
-        if let Some(mut l) = layer {
-            l.blur((melt * m / 60.0).round() as usize, 2);
-            c.composite(&l, 1.0 - ease::in_quad(melt));
+        if let Some(sharp) = layer {
+            // Continuous softening: cross-fade sharp → one fixed-radius blurred copy
+            // (stepping the blur radius would pop whole regions of braille dots).
+            let mut soft = sharp.clone();
+            soft.blur((m / 60.0).round().max(1.0) as usize, 2);
+            let fade = 1.0 - ease::in_quad(melt);
+            let k = ease::smoothstep(0.0, 0.6, melt);
+            c.composite(&sharp, fade * (1.0 - k));
+            c.composite(&soft, fade * k);
         }
         // Soft halo grows with the crystal.
         let halo = (cr.radius as f32 / R as f32) * (1.0 - melt);

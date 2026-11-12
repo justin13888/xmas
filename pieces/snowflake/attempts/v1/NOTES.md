@@ -29,3 +29,4 @@ Change:
 Result (out/snowflake/r3/melt.png): sharp → soft → dissolving glow → dark → the next seed crystal. Calm.
 
 Verdict: the strongest single still frame of all the attempts, and an honest physical model. Every flake differs (8 jittered presets spanning dendrites, ferns and plates). The 10 s clip shows a dot growing into a full crystal. CPU 8.5 % peak while growing. Note: the "nearly empty" metric warning is the 1.5 s gap between flakes, which is intended.
+Round 3b: metrics flagged a flash (5.8 %) at the melt start. Stepping the blur radius 0→1→2 popped whole regions of braille dots. Now a continuous cross-fade from the sharp layer to one fixed-radius blurred copy: flash 0.69 %, motion ≤ 0.13/s.
