@@ -1,0 +1,22 @@
+[package]
+name = "xmas-engine"
+description = "Framebuffer, colour, noise, RNG, encoders and terminal backend for xmas pieces"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "engine"
+
+[features]
+default = ["term"]
+# Real-terminal backend (crossterm + signal handling). Headless users can disable it.
+term = ["dep:crossterm", "dep:libc"]
+
+[dependencies]
+crossterm = { workspace = true, optional = true }
+libc = { workspace = true, optional = true }
+
+[lints]
+workspace = true

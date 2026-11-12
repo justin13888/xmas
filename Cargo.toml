@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "pieces/*", "xtask"]
+members = ["crates/engine"]
 exclude = ["experiments"]
 
 [workspace.package]
@@ -12,7 +12,7 @@ rust-version = "1.99"
 [workspace.dependencies]
 engine = { path = "crates/engine", package = "xmas-engine" }
 recorder = { path = "crates/recorder", package = "xmas-recorder" }
-crossterm = { version = "0.29", default-features = false, features = ["events"] }
+crossterm = "0.29"
 libc = "0.2"
 png = "0.18"
 fontdue = "0.9"
@@ -21,6 +21,9 @@ toml = { version = "0.9", default-features = false, features = ["parse", "serde"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }
+# Graphics code: drawing primitives take many scalars; index loops mirror the maths.
+too_many_arguments = "allow"
+needless_range_loop = "allow"
 
 [profile.release]
 codegen-units = 1
