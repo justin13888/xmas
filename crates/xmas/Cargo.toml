@@ -17,6 +17,7 @@ path = "src/main.rs"
 [dependencies]
 engine.workspace = true
 recorder.workspace = true
+aurora = { path = "../../pieces/aurora", package = "piece-aurora" }
 
 [lints]
 workspace = true

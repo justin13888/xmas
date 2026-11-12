@@ -151,7 +151,10 @@ pub fn measure(
             let (m, fl) = motion(&a, &b);
             s.mean_luma.0 = s.mean_luma.0.min(fs.mean_luma);
             s.mean_luma.1 = s.mean_luma.1.max(fs.mean_luma);
-            s.lit.0 = s.lit.0.min(fs.lit);
+            // Ignore intros (fade from black) for the emptiness check.
+            if t >= 3.0 {
+                s.lit.0 = s.lit.0.min(fs.lit);
+            }
             s.lit.1 = s.lit.1.max(fs.lit);
             s.p99_chroma_max = s.p99_chroma_max.max(fs.p99_chroma);
             chroma_sum += fs.mean_chroma_lit;

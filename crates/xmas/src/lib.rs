@@ -35,12 +35,10 @@ macro_rules! reg {
 /// Every piece variant. Order = display order. The last version of a name is its default.
 pub fn registry() -> Vec<Registered> {
     use Status::*;
-    vec![reg!(
-        engine::testcard::TestCard,
-        "testcard@v1",
-        "v1",
-        Hidden
-    )]
+    vec![
+        reg!(engine::testcard::TestCard, "testcard@v1", "v1", Hidden),
+        reg!(aurora::v1::Aurora, "aurora@v1", "v1", Candidate),
+    ]
 }
 
 /// Resolve `name` (latest version) or `name@vN` (exact).

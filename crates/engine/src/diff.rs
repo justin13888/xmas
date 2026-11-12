@@ -9,7 +9,16 @@ pub struct DiffRenderer {
     pub depth: ColorDepth,
     /// Wrap frames in `CSI ? 2026 h/l`. Unsupported terminals ignore it.
     pub sync: bool,
+    /// Perceptual tolerance (max per-channel sRGB step) below which a changed cell is
+    /// left as displayed and neighbouring cells may reuse the current colours. Compared
+    /// against what is *on screen*, so slow drifts still land, in ≤ `tolerance` steps.
+    pub tolerance: u8,
     buf: Vec<u8>,
+}
+
+#[inline]
+fn near(a: [u8; 3], b: [u8; 3], tol: u8) -> bool {
+    a[0].abs_diff(b[0]) <= tol && a[1].abs_diff(b[1]) <= tol && a[2].abs_diff(b[2]) <= tol
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -24,6 +33,7 @@ impl DiffRenderer {
             prev: None,
             depth,
             sync: true,
+            tolerance: 2,
             buf: Vec::with_capacity(64 * 1024),
         }
     }
@@ -47,18 +57,20 @@ impl DiffRenderer {
 
         if full {
             self.buf.extend_from_slice(b"\x1b[0m\x1b[2J");
+            self.prev = Some(frame.clone());
         }
+        let tol = self.tolerance;
+        let prev = self.prev.as_mut().expect("prev set above");
 
         for y in 0..frame.rows {
             for x in 0..frame.cols {
                 let c = frame.at(x, y);
                 if !full {
-                    let p = self.prev.as_ref().expect("prev").at(x, y);
-                    if p == c {
-                        continue;
-                    }
-                    // A blank cell whose bg matches is visually equal even if fg differs.
-                    if p.ch == ' ' && c.ch == ' ' && p.bg == c.bg {
+                    let p = prev.at(x, y);
+                    if p.ch == c.ch
+                        && near(p.bg, c.bg, tol)
+                        && (c.ch == ' ' || near(p.fg, c.fg, tol))
+                    {
                         continue;
                     }
                 }
@@ -68,44 +80,47 @@ impl DiffRenderer {
                         self.buf.extend_from_slice(b"\x1b[?2026h");
                     }
                 }
+                let buf = &mut self.buf;
                 // Cursor positioning: skip if already there, short forward-move if close.
                 match cursor {
                     Some((cx, cy)) if cy == y && cx == x => {}
                     Some((cx, cy)) if cy == y && x > cx && x - cx <= 4 => {
-                        let _ = write!(self.buf, "\x1b[{}C", x - cx);
+                        let _ = write!(buf, "\x1b[{}C", x - cx);
                     }
                     _ => {
-                        let _ = write!(self.buf, "\x1b[{};{}H", y + 1, x + 1);
+                        let _ = write!(buf, "\x1b[{};{}H", y + 1, x + 1);
                     }
                 }
-                // Colours. Blank cells only need a background.
-                let want = Sgr { fg: c.fg, bg: c.bg };
+                // Colours. Blank cells only need a background; near-enough colours reuse
+                // the current SGR state.
                 let blank = c.ch == ' ';
-                match sgr {
-                    Some(s) if s == want => {}
-                    Some(s) if blank && s.bg == want.bg => {}
-                    Some(s) if s.fg == want.fg => {
-                        self.push_color(false, want.bg);
-                        sgr = Some(Sgr {
-                            fg: s.fg,
-                            bg: want.bg,
-                        });
+                let fg_ok = |s: &Sgr| blank || near(s.fg, c.fg, tol);
+                let bg_ok = |s: &Sgr| near(s.bg, c.bg, tol);
+                let shown = match sgr {
+                    Some(s) if fg_ok(&s) && bg_ok(&s) => s,
+                    Some(s) if fg_ok(&s) => {
+                        push_color(buf, self.depth, false, c.bg);
+                        Sgr { fg: s.fg, bg: c.bg }
                     }
-                    Some(s) if s.bg == want.bg => {
-                        self.push_color(true, want.fg);
-                        sgr = Some(Sgr {
-                            fg: want.fg,
-                            bg: s.bg,
-                        });
+                    Some(s) if bg_ok(&s) => {
+                        push_color(buf, self.depth, true, c.fg);
+                        Sgr { fg: c.fg, bg: s.bg }
                     }
                     _ => {
-                        self.push_both(want);
-                        sgr = Some(want);
+                        let w = Sgr { fg: c.fg, bg: c.bg };
+                        push_both(buf, self.depth, w);
+                        w
                     }
-                }
+                };
+                sgr = Some(shown);
                 let mut tmp = [0u8; 4];
-                self.buf
-                    .extend_from_slice(c.ch.encode_utf8(&mut tmp).as_bytes());
+                buf.extend_from_slice(c.ch.encode_utf8(&mut tmp).as_bytes());
+                // Remember what is actually on screen.
+                *prev.at_mut(x, y) = crate::encode::Cell {
+                    ch: c.ch,
+                    fg: if blank { c.fg } else { shown.fg },
+                    bg: shown.bg,
+                };
                 cursor = Some((x + 1, y));
             }
         }
@@ -115,42 +130,34 @@ impl DiffRenderer {
                 self.buf.extend_from_slice(b"\x1b[?2026l");
             }
         }
-        match &mut self.prev {
-            Some(p) if !full => p.cells.copy_from_slice(&frame.cells),
-            _ => self.prev = Some(frame.clone()),
-        }
         &self.buf
     }
+}
 
-    fn color_params(&self, fg: bool, c: [u8; 3], out: &mut Vec<u8>) {
-        let base = if fg { 38 } else { 48 };
-        match self.depth {
-            ColorDepth::TrueColor => {
-                let _ = write!(out, "{};2;{};{};{}", base, c[0], c[1], c[2]);
-            }
-            ColorDepth::Ansi256 => {
-                let _ = write!(out, "{};5;{}", base, nearest_256(c));
-            }
+fn color_params(depth: ColorDepth, fg: bool, c: [u8; 3], out: &mut Vec<u8>) {
+    let base = if fg { 38 } else { 48 };
+    match depth {
+        ColorDepth::TrueColor => {
+            let _ = write!(out, "{};2;{};{};{}", base, c[0], c[1], c[2]);
+        }
+        ColorDepth::Ansi256 => {
+            let _ = write!(out, "{};5;{}", base, nearest_256(c));
         }
     }
+}
 
-    fn push_color(&mut self, fg: bool, c: [u8; 3]) {
-        let mut tmp = Vec::with_capacity(24);
-        tmp.extend_from_slice(b"\x1b[");
-        self.color_params(fg, c, &mut tmp);
-        tmp.push(b'm');
-        self.buf.extend_from_slice(&tmp);
-    }
+fn push_color(buf: &mut Vec<u8>, depth: ColorDepth, fg: bool, c: [u8; 3]) {
+    buf.extend_from_slice(b"\x1b[");
+    color_params(depth, fg, c, buf);
+    buf.push(b'm');
+}
 
-    fn push_both(&mut self, s: Sgr) {
-        let mut tmp = Vec::with_capacity(40);
-        tmp.extend_from_slice(b"\x1b[");
-        self.color_params(true, s.fg, &mut tmp);
-        tmp.push(b';');
-        self.color_params(false, s.bg, &mut tmp);
-        tmp.push(b'm');
-        self.buf.extend_from_slice(&tmp);
-    }
+fn push_both(buf: &mut Vec<u8>, depth: ColorDepth, s: Sgr) {
+    buf.extend_from_slice(b"\x1b[");
+    color_params(depth, true, s.fg, buf);
+    buf.push(b';');
+    color_params(depth, false, s.bg, buf);
+    buf.push(b'm');
 }
 
 #[cfg(test)]
