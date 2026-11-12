@@ -39,6 +39,7 @@ pub fn registry() -> Vec<Registered> {
         reg!(engine::testcard::TestCard, "testcard@v1", "v1", Hidden),
         reg!(aurora::v1::Aurora, "aurora@v1", "v1", Candidate),
         reg!(snowtree::v1::SnowTree, "snowtree@v1", "v1", Candidate),
+        reg!(snowflake::v1::Snowflake, "snowflake@v1", "v1", Candidate),
     ]
 }
 
