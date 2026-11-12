@@ -135,7 +135,7 @@ impl Aurora {
                     x: rng.f32() * w,
                     y: rng.f32() * h,
                     depth: rng.f32().powf(2.2),
-                    phase: rng.range(0.0, 6.28),
+                    phase: rng.range(0.0, std::f32::consts::TAU),
                     freq: rng.range(0.4, 1.3),
                 })
                 .collect();
