@@ -295,23 +295,66 @@ impl Canvas {
         }
     }
 
-    /// Cheap bloom: bright parts blurred and added back. Allocates a scratch layer.
+    /// Cheap bloom: bright parts are extracted at half resolution, blurred, and added
+    /// back with bilinear upsampling. `radius` is in full-resolution pixels.
     pub fn bloom(&mut self, threshold: f32, radius: usize, strength: f32) {
-        let mut layer = Canvas::new(self.w, self.h);
-        for (d, s) in layer.px.iter_mut().zip(&self.px) {
-            let l = s.rgb().luminance();
-            if l > threshold {
-                let k = (l - threshold) / l.max(1e-6);
-                *d = Px {
-                    r: s.r * k,
-                    g: s.g * k,
-                    b: s.b * k,
-                    a: 1.0,
-                };
+        let (hw, hh) = (self.w.div_ceil(2), self.h.div_ceil(2));
+        if hw == 0 || hh == 0 {
+            return;
+        }
+        let mut layer = Canvas::new(hw, hh);
+        let mut any = false;
+        for y in 0..hh {
+            for x in 0..hw {
+                let mut acc = Px::CLEAR;
+                for (dx, dy) in [(0, 0), (1, 0), (0, 1), (1, 1)] {
+                    let (sx, sy) = ((2 * x + dx).min(self.w - 1), (2 * y + dy).min(self.h - 1));
+                    let s = self.px[sy * self.w + sx];
+                    let l = s.rgb().luminance();
+                    if l > threshold {
+                        let k = (l - threshold) / l.max(1e-6) * 0.25;
+                        acc.r += s.r * k;
+                        acc.g += s.g * k;
+                        acc.b += s.b * k;
+                        any = true;
+                    }
+                }
+                acc.a = 1.0;
+                layer.px[y * hw + x] = acc;
             }
         }
-        layer.blur(radius, 2);
-        self.composite_add(&layer, strength);
+        if !any {
+            return;
+        }
+        layer.blur(radius.div_ceil(2).max(1), 2);
+        // Bilinear upsample with per-axis taps precomputed once (no per-pixel floor/clamp).
+        let taps = |n: usize, m: usize| -> Vec<(usize, usize, f32)> {
+            (0..n)
+                .map(|i| {
+                    let f = ((i as f32 + 0.5) * 0.5 - 0.5).max(0.0);
+                    let i0 = (f as usize).min(m - 1);
+                    (i0, (i0 + 1).min(m - 1), f - i0 as f32)
+                })
+                .collect()
+        };
+        let (tx, ty) = (taps(self.w, hw), taps(self.h, hh));
+        for (y, &(y0, y1, fy)) in ty.iter().enumerate() {
+            let (r0, r1) = (
+                &layer.px[y0 * hw..y0 * hw + hw],
+                &layer.px[y1 * hw..y1 * hw + hw],
+            );
+            let row = &mut self.px[y * self.w..(y + 1) * self.w];
+            for (p, &(x0, x1, fx)) in row.iter_mut().zip(&tx) {
+                let (a, b, c, d) = (r0[x0], r0[x1], r1[x0], r1[x1]);
+                let w00 = (1.0 - fx) * (1.0 - fy) * strength;
+                let w10 = fx * (1.0 - fy) * strength;
+                let w01 = (1.0 - fx) * fy * strength;
+                let w11 = fx * fy * strength;
+                p.r += a.r * w00 + b.r * w10 + c.r * w01 + d.r * w11;
+                p.g += a.g * w00 + b.g * w10 + c.g * w01 + d.g * w11;
+                p.b += a.b * w00 + b.b * w10 + c.b * w01 + d.b * w11;
+            }
+        }
     }
 
     /// Multiply all colour by `k` (fade to black).

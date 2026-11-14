@@ -10,6 +10,7 @@ publish = false
 engine.workspace = true
 recorder.workspace = true
 xmas = { path = "../crates/xmas" }
+libc.workspace = true
 
 [lints]
 workspace = true

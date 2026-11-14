@@ -12,6 +12,7 @@ fn main() {
     for (alpha, beta, gamma) in sets {
         let mut c = Crystal::new(Params { alpha, beta, gamma });
         let mut n = 0;
+        let t0 = std::time::Instant::now();
         while c.radius < (R as f32 * 0.9) as i32 && n < 40000 {
             c.step();
             n += 1;

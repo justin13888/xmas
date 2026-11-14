@@ -251,7 +251,24 @@ fn warnings(s: &Summary) -> Vec<String> {
     w
 }
 
+/// CPU time consumed by this thread (immune to preemption on a busy machine).
+/// Falls back to wall-clock where the thread clock is unavailable.
+fn thread_cpu_secs() -> Option<f64> {
+    #[cfg(unix)]
+    unsafe {
+        let mut ts = libc::timespec {
+            tv_sec: 0,
+            tv_nsec: 0,
+        };
+        if libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut ts) == 0 {
+            return Some(ts.tv_sec as f64 + ts.tv_nsec as f64 * 1e-9);
+        }
+    }
+    None
+}
+
 /// Live-equivalent loop without a terminal: returns (mean bytes/frame, max bytes, ms/frame).
+/// Time is thread CPU time, so the figure is "share of one core" even on a loaded host.
 pub fn bench(
     entry: &Entry,
     seed: u64,
@@ -265,6 +282,7 @@ pub fn bench(
     let (mut total, mut max) = (0usize, 0usize);
     // Warm up: first frame is a full repaint, measured separately by max.
     let start = Instant::now();
+    let cpu0 = thread_cpu_secs();
     for _ in 0..frames {
         sim.step();
         sim.step();
@@ -274,7 +292,11 @@ pub fn bench(
         total += n;
         max = max.max(n);
     }
-    let ms = start.elapsed().as_secs_f32() * 1000.0 / frames.max(1) as f32;
+    let secs = match (cpu0, thread_cpu_secs()) {
+        (Some(a), Some(b)) => (b - a) as f32,
+        _ => start.elapsed().as_secs_f32(),
+    };
+    let ms = secs * 1000.0 / frames.max(1) as f32;
     (total as f32 / frames.max(1) as f32, max, ms)
 }
 

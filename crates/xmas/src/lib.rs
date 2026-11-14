@@ -37,12 +37,15 @@ pub fn registry() -> Vec<Registered> {
     use Status::*;
     vec![
         reg!(engine::testcard::TestCard, "testcard@v1", "v1", Hidden),
-        reg!(aurora::v1::Aurora, "aurora@v1", "v1", Candidate),
-        reg!(snowtree::v1::SnowTree, "snowtree@v1", "v1", Candidate),
-        reg!(snowflake::v1::Snowflake, "snowflake@v1", "v1", Candidate),
-        reg!(fireplace::v1::Fireplace, "fireplace@v1", "v1", Candidate),
-        reg!(village::v1::Village, "village@v1", "v1", Candidate),
-        reg!(globe::v1::Globe, "globe@v1", "v1", Candidate),
+        // Promoted, in rank order (see docs/decisions.md).
+        reg!(snowflake::v1::Snowflake, "snowflake@v1", "v1", Promoted),
+        reg!(aurora::v1::Aurora, "aurora@v1", "v1", Archived),
+        reg!(aurora::v2::Aurora, "aurora@v2", "v2", Promoted),
+        reg!(fireplace::v1::Fireplace, "fireplace@v1", "v1", Promoted),
+        reg!(snowtree::v1::SnowTree, "snowtree@v1", "v1", Promoted),
+        // Archived attempts: still runnable by name.
+        reg!(village::v1::Village, "village@v1", "v1", Archived),
+        reg!(globe::v1::Globe, "globe@v1", "v1", Archived),
     ]
 }
 

@@ -357,7 +357,14 @@ impl Piece for Snowflake {
         const SS: [(f32, f32); 2] = [(0.25, 0.3), (0.75, 0.7)];
         const W: f32 = 1.0 / SS.len() as f32;
         for py in y0..y1 {
-            for px in x0..x1 {
+            // Only the disc the crystal can occupy (skip the bounding-box corners).
+            let dyc = py as f32 + 0.5 - cy;
+            let half = (ext * ext - dyc * dyc).max(0.0).sqrt();
+            let (rx0, rx1) = (
+                ((cx - half).floor() as i32).max(x0),
+                ((cx + half).ceil() as i32).min(x1),
+            );
+            for px in rx0..rx1 {
                 let mut acc = Rgb::BLACK;
                 let mut cov = 0.0;
                 for (ox, oy) in SS {
@@ -387,7 +394,9 @@ impl Piece for Snowflake {
                     let col = if age < 0.25 {
                         white.lerp(pale, age / 0.25)
                     } else {
-                        pale.lerp(deep, ((age - 0.25) / 0.75).powf(0.7))
+                        // ≈ x^0.7 without powf (hot path).
+                        let x = (age - 0.25) / 0.75;
+                        pale.lerp(deep, x * (1.6 - 0.6 * x))
                     };
                     acc += col * (rings * (0.75 + 0.5 * mass));
                     cov += W;
@@ -416,8 +425,15 @@ impl Piece for Snowflake {
 
 /// Round fractional axial coordinates to the nearest hex.
 fn hex_round(q: f32, r: f32) -> (i32, i32) {
+    // Inline round-half-up: `f32::round` is a libm call on baseline x86_64 (hot path).
+    #[inline(always)]
+    fn rnd(x: f32) -> f32 {
+        let y = x + 0.5;
+        let t = y as i32 as f32;
+        if t > y { t - 1.0 } else { t }
+    }
     let s = -q - r;
-    let (mut rq, mut rr, rs) = (q.round(), r.round(), s.round());
+    let (mut rq, mut rr, rs) = (rnd(q), rnd(r), rnd(s));
     let (dq, dr, ds) = ((rq - q).abs(), (rr - r).abs(), (rs - s).abs());
     if dq > dr && dq > ds {
         rq = -rr - rs;
