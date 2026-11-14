@@ -17,10 +17,14 @@ fn main() {
             c.step();
             n += 1;
         }
+        let ms = t0.elapsed().as_secs_f64() * 1e3;
         println!(
-            "α={alpha} β={beta} γ={gamma}: {n} steps, radius {}",
+            "α={alpha} β={beta} γ={gamma}: {n} steps, radius {}, {ms:.0} ms",
             c.radius
         );
+        if std::env::var_os("QUIET").is_some() {
+            continue;
+        }
         for r in (-R..=R).step_by(5) {
             let mut line = String::new();
             for q in (-R..=R).step_by(3) {

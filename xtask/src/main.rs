@@ -364,10 +364,18 @@ fn bench_cmd(args: &Args) -> Result<(), String> {
             max
         ));
     }
+    let load = std::fs::read_to_string("/proc/loadavg")
+        .ok()
+        .and_then(|l| l.split_whitespace().next().map(str::to_string))
+        .unwrap_or_else(|| "n/a".into());
+    let cores = std::thread::available_parallelism().map_or(0, |n| n.get());
     println!(
-        "(grid {}x{} cells, {secs}s simulated, truecolor, release build)",
+        "(grid {}x{} cells, {secs}s simulated, truecolor, thread CPU time; host load {load} on {cores} cores)",
         grid.0, grid.1
     );
+    md.push_str(&format!(
+        "\nthread CPU time; host load {load} on {cores} cores\n"
+    ));
     std::fs::create_dir_all("out").map_err(|e| e.to_string())?;
     std::fs::write("out/bench.md", md).map_err(|e| e.to_string())?;
     Ok(())
