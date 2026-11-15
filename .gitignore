@@ -4,3 +4,4 @@
 **/.zig-cache
 *.mp4
 !docs/gallery/*.mp4
+experiments/zig/rust/target
