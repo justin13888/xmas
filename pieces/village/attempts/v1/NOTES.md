@@ -36,3 +36,6 @@ Change:
 Result (out/village/r3/…s3_t010.png): the village sits higher; the moon-glow gives the sky a soft light source; smoke rises through it. Metrics clean (luma ≤ 0.15, chroma p99 0.055, 1.5 % CPU, 9 KB/frame).
 
 Verdict: pleasant, calm, varied layouts. But as a standalone it's essentially a skyline. Its best ingredients (lit windows, chimney smoke) are small, and the still frame is a gentle postcard rather than a striking image. The brief says: "if it only works as a skyline, fold it into piece 1". Candidate for folding into aurora as an alternate foreground (cabins + smoke under the aurora).
+
+## Archived (2026-11-14)
+Lost the selection (ranked 5/6). As a standalone it's a gentle postcard; its best ingredients are small details. Per the brief and the human review, it was **folded into aurora@v2**: about half of all aurora seeds now show a hamlet (cabins, windows lighting during the arc, chimney smoke in the shared wind). Still runnable: `xmas village`.

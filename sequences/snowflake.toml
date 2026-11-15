@@ -1,0 +1,16 @@
+# A single 12 s clip: one crystal grows from a dot, with a small title.
+# xmas record sequences/snowflake.toml --seed 4 --out out/snowflake-story.mp4
+seed = 4
+hold = 1.0
+
+[title]
+text = "every one is different"
+at = 6.5
+duration = 5.0
+position = "bottom"
+
+[[clip]]
+piece = "snowflake"
+duration = 11.0
+fade_in = 0.8
+fade_out = 1.0

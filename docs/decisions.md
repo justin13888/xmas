@@ -42,3 +42,13 @@ Reasoning:
 - **Snowtree** has the best 10-second story (a tree made of snow, then light). Its glow phase is the most conventional image of the set, but the arc earns the slot.
 - **Village** works mainly as a skyline (the brief anticipated this). Folding cabins, windows and chimney smoke into aurora as a per-seed foreground (instead of the pine ridge) adds variety exactly where aurora is weakest.
 - **Globe** lost, as predicted: same structure every viewing, a static still life between shakes, and an automatic shake is a jolt.
+
+## 2026-11-14: Selection applied (human-approved)
+
+- **Promoted:** snowflake, aurora (v2), fireplace, snowtree. **Archived:** village (folded into aurora@v2), globe. Archived attempts stay registered and runnable by name.
+- **aurora@v2** = v1 + a seeded hamlet foreground (≈ 50 % of seeds) with windows lighting during the arc and chimney smoke in the shared wind. v1 stays runnable as `aurora@v1`.
+- **Half-resolution bloom** (engine): extract → blur → bilinear upsample at ½ res. Visually equivalent at terminal scale and much cheaper. Goldens re-blessed for this intended change.
+- **Snowflake hot path:** inline rounding (`f32::round` is a libm call on baseline x86_64), no `powf` per sample, rows clipped to the crystal's disc. Snowflake frames ≈ 42 % cheaper in total.
+- **Bench measures thread CPU time** (`CLOCK_THREAD_CPUTIME_ID`) and prints the host load. The final runs happened on a shared host at load ≈ 90 on 16 cores, where wall-clock timings were inflated 2–3×; even CPU time is inflated by contention. Idle-host numbers are noted in the README.
+- **`record-all` default seed is 1** (deterministic, reproducible showcase). Live runs remain randomly seeded.
+- **Sequences pin their own seed** when they set `seed = N`, overriding `--seed`.

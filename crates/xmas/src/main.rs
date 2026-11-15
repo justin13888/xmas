@@ -202,7 +202,7 @@ fn record(args: &Args) -> Result<(), String> {
         .get(1)
         .ok_or("record needs a piece name or a sequence .toml")?;
     let seed = args.num::<u64>("--seed")?.unwrap_or_else(fresh_seed);
-    let (seq, stem) = if target.ends_with(".toml") {
+    let (seq, stem, seed) = if target.ends_with(".toml") {
         let src = std::fs::read_to_string(target).map_err(|e| format!("{target}: {e}"))?;
         let mut seq = Sequence::from_toml(&src).map_err(|e| format!("{target}: {e}"))?;
         if let Some(d) = args.num::<f32>("--duration")? {
@@ -215,7 +215,9 @@ fn record(args: &Args) -> Result<(), String> {
         let stem = Path::new(target)
             .file_stem()
             .map_or("sequence".into(), |s| s.to_string_lossy().into_owned());
-        (seq, stem)
+        // A seed pinned in the file wins over the CLI/random one.
+        let seed = seq.seed.unwrap_or(seed);
+        (seq, stem, seed)
     } else {
         let entry = resolve(target).ok_or_else(|| format!("unknown piece {target:?}"))?;
         let dur = args.num::<f32>("--duration")?.unwrap_or(12.0);
@@ -223,7 +225,7 @@ fn record(args: &Args) -> Result<(), String> {
         if let Some(m) = parse_mode(args)? {
             seq.clips[0].mode = Some(m.name().into());
         }
-        (seq, entry.meta.name.to_string())
+        (seq, entry.meta.name.to_string(), seed)
     };
     let out = args
         .get("--out")

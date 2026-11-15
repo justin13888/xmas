@@ -22,7 +22,7 @@ cargo xtask <command>
   metrics <piece[@vN]>|--all [--seeds 1..3] [--secs 20] [--size 90x80] [--mode M]
   bench [piece ...] [--size 100x60] [--secs 10]
   golden --check | --bless
-  gallery [--seed S] [--time T]          showcase frames → docs/gallery/
+  gallery                                 curated showcase stills → docs/gallery/
   review                                  sheets + metrics + clips for every candidate → out/review/
 ";
 
@@ -469,14 +469,23 @@ fn compare(want: &RgbImage, got: &RgbImage) -> Result<(), String> {
 
 // ── gallery + review bundle ───────────────────────────────────────────────────
 
-fn gallery(args: &Args) -> Result<(), String> {
-    let seed: u64 = args.get("seed").and_then(|s| s.parse().ok()).unwrap_or(1);
+/// Curated showcase stills: (piece, seed, seconds). Chosen from contact sheets.
+const GALLERY: &[(&str, u64, f32)] = &[
+    ("snowflake", 4, 12.0),
+    ("snowflake", 7, 12.0),
+    ("aurora", 3, 8.0),
+    ("aurora", 1, 8.5),
+    ("fireplace", 2, 12.0),
+    ("snowtree", 1, 13.0),
+];
+
+fn gallery(_args: &Args) -> Result<(), String> {
     let font = Font::new();
-    for e in xmas::latest_with(Status::Promoted) {
-        let t: f32 = args.get("time").and_then(|s| s.parse().ok()).unwrap_or(9.0);
+    for &(name, seed, t) in GALLERY {
+        let e = entry_or_die(name)?;
         let mut sim = Sim::new(&e, seed, 90, 80, None);
         let img = frame_at(&mut sim, t, CellSize::PREVIEW, &font);
-        let p = PathBuf::from(format!("docs/gallery/{}.png", e.meta.name));
+        let p = PathBuf::from(format!("docs/gallery/{name}-seed{seed}.png"));
         img.save_png(&p).map_err(|e| e.to_string())?;
         println!("{}", p.display());
     }

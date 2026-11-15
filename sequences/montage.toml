@@ -1,0 +1,23 @@
+# Three pieces with cross-fades: a tree made of snow, the northern lights, a crystal.
+# xmas record sequences/montage.toml --seed 7 --out out/montage.mp4
+hold = 1.0
+
+[[clip]]
+piece = "snowtree"
+duration = 9.0
+offset = 4.0          # start mid-reveal so the lights bloom inside the clip
+fade_in = 0.8
+crossfade = 1.5
+
+[[clip]]
+piece = "aurora"
+duration = 8.0
+offset = 3.0
+crossfade = 1.5
+events = [{ at = 4.5, event = "shooting_star" }]
+
+[[clip]]
+piece = "snowflake"
+duration = 9.0
+offset = 2.0
+fade_out = 1.2

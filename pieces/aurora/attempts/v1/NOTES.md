@@ -52,3 +52,6 @@ Change:
 Metrics after: all within guard-rails. Peak luma < 0.20, p99 chroma 0.12, motion ≤ 0.11/s, 15 KB/frame, ~4 % CPU (100x60).
 
 Verdict: strong still frame, a clear 10 s arc, a calm idle. Variety across seeds comes from moon phase/position, ribbon shapes and slants, hue lean, and tree/ridge layout. Composition is similar across seeds (aurora always mid-sky); acceptable for a "still northern sky".
+
+## Superseded (2026-11-14)
+Replaced by aurora@v2 (same sky + an optional hamlet foreground folded in from the village attempt). Still runnable: `xmas aurora@v1`.

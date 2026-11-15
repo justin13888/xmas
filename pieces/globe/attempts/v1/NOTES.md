@@ -37,3 +37,6 @@ Replay test (honest):
 - Still frame: "ornaments in a glass bowl" is closer to a product shot / kitsch than to the brief's quiet night.
 
 Verdict: loses, as predicted. Keep it archived as an interactive toy (`xmas globe`), not as a promoted piece.
+
+## Archived (2026-11-14)
+Lost the selection (ranked 6/6): it fails the replay test, its idle is a static still life with jolting auto-shakes, and it carries a kitsch risk. Still runnable as an interactive toy: `xmas globe` (any key shakes).

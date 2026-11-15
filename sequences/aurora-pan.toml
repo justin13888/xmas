@@ -1,0 +1,12 @@
+# Camera demo: render on a taller virtual terminal and pan from the sky down to the hamlet.
+# xmas record sequences/aurora-pan.toml --seed 12 --out out/aurora-pan.mp4
+seed = 12
+hold = 0.5
+
+[[clip]]
+piece = "aurora"
+duration = 12.0
+fade_in = 1.0
+fade_out = 1.0
+camera = { cols = 90, rows = 120, from = [0.5, 0.0], to = [0.5, 1.0] }
+events = [{ at = 7.5, event = "shooting_star" }]
