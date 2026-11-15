@@ -35,8 +35,27 @@ The spike stays in `experiments/zig/` for reference. Nothing in the default buil
 
 ## (b) cargo-zigbuild for release cross-compilation
 
-CROSS_RESULTS
+From one x86_64 Linux host, with no cross toolchains, sysroots or macOS SDK installed:
+
+```sh
+cargo zigbuild --release --bin xmas --target <target>
+```
+
+| target | result | wall / CPU (host load ≈ 90) | binary |
+|---|---|---|---|
+| x86_64-unknown-linux-musl | ✅ static ELF; **ran here**: `list`, live pty test (clean restore), recording | 168 s / 68 s | 1.6 MB |
+| aarch64-unknown-linux-musl | ✅ static ELF; **ran under qemu-aarch64**: recordings of snowflake and aurora are **byte-identical** to the native x86_64 build (60/60 frames) | 79 s / 62 s | 1.5 MB |
+| x86_64-apple-darwin | ✅ Mach-O, built without an SDK (warning only: `xcrun` not found); not executed | 78 s / 48 s | 1.5 MB |
+| aarch64-apple-darwin | ✅ Mach-O arm64, same; not executed | 76 s / 49 s | 1.4 MB |
+
+Zero errors. This works because xmas is pure Rust plus libc/crossterm: no C dependencies, no system frameworks.
+
+### Verdict (b): **go, for Linux release binaries**
+
+`release.yml` builds both Linux targets with `cargo zigbuild` (static musl, one runner, no cross toolchains). macOS binaries are still built natively on `macos-latest`: the zigbuild Mach-O outputs weren't executed here, Apple requires codesigning for arm64 anyway, and native runners are free. Zig 0.17.1 and cargo-zigbuild 0.24.1 are pinned in the workflow.
+
+A bonus finding for the determinism story: an x86_64-glibc build and an aarch64-musl build produce byte-identical video frames. libm differences between those platforms didn't touch our output. The golden-frame tolerance stays anyway, for macOS's libm (unverified).
 
 ## Overall
 
-**No-go for Zig as an effect language. GO_LINE**
+**No-go for Zig as an effect language; go for `cargo-zigbuild` as the Linux release cross-compiler.** Zig stays a build tool here, never a source language.

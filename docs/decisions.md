@@ -52,3 +52,8 @@ Reasoning:
 - **Bench measures thread CPU time** (`CLOCK_THREAD_CPUTIME_ID`) and prints the host load. The final runs happened on a shared host at load ≈ 90 on 16 cores, where wall-clock timings were inflated 2–3×; even CPU time is inflated by contention. Idle-host numbers are noted in the README.
 - **`record-all` default seed is 1** (deterministic, reproducible showcase). Live runs remain randomly seeded.
 - **Sequences pin their own seed** when they set `seed = N`, overriding `--seed`.
+
+## 2026-11-14: Zig spike
+
+- **No-go for Zig as an effect language** (−8 % CPU on a ~1 ms kernel doesn't pay for a second toolchain, FFI, a 5-minute cold build, and a pre-1.0 manifest). **Go for `cargo-zigbuild`** for the static Linux release binaries (x86_64 + aarch64 musl from one runner, verified running, byte-identical output across architectures). Details: docs/zig.md.
+- **ASCII threshold 0.05 → 0.11** so smooth background gradients stay blank in ASCII mode instead of filling with `-`.
