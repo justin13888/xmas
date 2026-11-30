@@ -7,7 +7,6 @@ exclude = ["experiments"]
 version = "0.1.0"
 edition = "2024"
 license = "MIT"
-rust-version = "1.99"
 
 [workspace.dependencies]
 engine = { path = "crates/engine", package = "xmas-engine" }
