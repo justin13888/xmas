@@ -4,7 +4,6 @@ description = "Framebuffer, colour, noise, RNG, encoders and terminal backend fo
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-rust-version.workspace = true
 
 [lib]
 name = "engine"

@@ -24,7 +24,7 @@ Archived attempts are still runnable: `xmas village` (a night village, folded in
 
 ## Install
 
-- **From source:** Rust 1.99.1 (pinned in `rust-toolchain.toml`), then `cargo install --path crates/xmas`, or `cargo build --release` → `target/release/xmas`.
+- **From source:** the latest stable Rust (rustup reads `rust-toolchain.toml`), then `cargo install --path crates/xmas`, or `cargo build --release` → `target/release/xmas`.
 - **Release binaries:** Linux (x86_64, aarch64; static musl) and macOS (x86_64, arm64) from the GitHub release workflow.
 - **Terminal:** any modern terminal. Truecolor is used when `COLORTERM=truecolor|24bit`; otherwise it falls back to the 256-colour palette (`--dither` adds ordered dithering). Synchronized output (DEC 2026) keeps frames tear-free where supported.
 - **Windows:** best-effort. Windows Terminal works (crossterm backend); SIGTERM handling is Unix-only, so use `q`/Esc/Ctrl-C there.

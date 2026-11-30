@@ -57,3 +57,7 @@ Reasoning:
 
 - **No-go for Zig as an effect language** (−8 % CPU on a ~1 ms kernel doesn't pay for a second toolchain, FFI, a 5-minute cold build, and a pre-1.0 manifest). **Go for `cargo-zigbuild`** for the static Linux release binaries (x86_64 + aarch64 musl from one runner, verified running, byte-identical output across architectures). Details: docs/zig.md.
 - **ASCII threshold 0.05 → 0.11** so smooth background gradients stay blank in ASCII mode instead of filling with `-`.
+
+## 2026-11-29: Toolchain
+
+- **Rust floats on the latest stable** (`channel = "stable"`, CI on `dtolnay/rust-toolchain@stable`), replacing the 1.99.1 pin in four places. `rust-version` is dropped: xmas is an application, and the field held back dependency resolution and clippy suggestions. A lint or diagnostic a new release breaks is fixed here when it lands.
